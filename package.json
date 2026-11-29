@@ -1,0 +1,14 @@
+{
+  "name": "@calyx/verify",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Check the Calyx Shield deployment on Robinhood Chain (4663) against its source",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "verify": "node verify.mjs"
+  }
+}
