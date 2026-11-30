@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Checks the Calyx Shield deployment on Robinhood Chain (4663) against its source.
+ * Checks the Calyx deployment on Robinhood Chain (4663) against its source: Shield and Privacy Baskets.
  *
  *   1. Build the contracts:   git clone https://github.com/calyxmarkets/contracts && cd contracts && npm ci && forge build
  *   2. Run this check:        node verify.mjs --out ../contracts/out [--rpc <url>]
@@ -45,9 +45,12 @@ const bad = (msg) => { failed++; console.log(`  ✗ ${msg}`); };
 if (!existsSync(out)) { console.error(`No build output at ${out}. Run "forge build" in the contracts repo first, or pass --out.`); process.exit(2); }
 const chainId = parseInt(await call("eth_chainId", []), 16);
 if (chainId !== dep.chainId) { console.error(`RPC is chain ${chainId}, expected ${dep.chainId}.`); process.exit(2); }
-console.log(`Calyx Shield on chain ${chainId}\n\nBytecode`);
+console.log(`Calyx on chain ${chainId}\n\nBytecode`);
 
-for (const [name, c] of Object.entries(dep.contracts)) {
+const groups = [["Shield", dep.contracts], ["Privacy Baskets", dep.privacyBaskets ?? {}]];
+for (const [group, list] of groups) {
+console.log(`  ${group}`);
+for (const [name, c] of Object.entries(list)) {
   const art = JSON.parse(readFileSync(resolve(out, c.artifact), "utf8"));
   const built = art.deployedBytecode.object.replace(/^0x/, "").toLowerCase();
   const chain = (await call("eth_getCode", [c.address, "latest"])).replace(/^0x/, "").toLowerCase();
@@ -63,6 +66,7 @@ for (const [name, c] of Object.entries(dep.contracts)) {
   }
   if (a.join("") === b.join("")) ok(`${name} ${c.address}: ${chain.length / 2} bytes match${masked ? ` (${masked} immutable bytes masked)` : ""}`);
   else bad(`${name} ${c.address}: bytecode differs from the build`);
+}
 }
 
 console.log("\nLinks");
@@ -83,6 +87,19 @@ const fee = parseInt(await read(P, "0xbf333f2c"), 16);
 fee === 10 ? ok("pool.FEE_BPS() = 10 (0.10 %)") : bad(`pool.FEE_BPS() is ${fee}, expected 10`);
 const pairs = parseInt(await read(P, "0x173fd1db"), 16);
 pairs >= 1 ? ok(`pool.pairCount() = ${pairs}`) : bad("no pair listed");
+
+if (dep.privacyBaskets) {
+  const pb = dep.privacyBaskets, V = pb.PrivacyVault.address;
+  await expect("vault.verifier()", V, "0x2b7ac3f3", pb.SpendPlonkVerifier.address);
+  await expect("vault.hasher2()", V, "0x0e821b75", dep.contracts.PoseidonT3.address);
+  await expect("vault.hasher3()", V, "0x6afdf048", dep.contracts.PoseidonT4.address);
+  await expect("vault.factory()", V, "0xc45a0155", pb.PrivacyBasketFactory.address);
+  await expect("vault.feeSink()", V, "0x4b38474d", pb.CalyxFeeSink.address);
+  await expect("vault.admin()", V, "0xf851a440", pb.PublicBasketCreator.address);
+  const baskets = Object.keys(pb).filter((k) => k.startsWith("Basket ")).length;
+  const count = parseInt(await read(V, "0x4dab0576"), 16);
+  count >= baskets ? ok(`vault.basketCount() = ${count}`) : bad(`vault.basketCount() is ${count}, expected ${baskets}`);
+}
 
 console.log(failed ? `\n${failed} check(s) FAILED` : "\nAll checks passed: the chain runs exactly this source.");
 process.exit(failed ? 1 : 0);

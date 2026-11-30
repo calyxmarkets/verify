@@ -30,5 +30,51 @@
     "USDG": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
     "UniswapV4PoolManager": "0x8366a39CC670B4001A1121B8F6A443A643e40951",
     "Treasury": "0x3eCc57933d715bA9b11ba06406BFfF94e4D80554"
+  },
+  "privacyBaskets": {
+    "PrivacyVault": {
+      "address": "0x1ABbEE31Ab1BC08E7BaD28D805B826003922B450",
+      "artifact": "PrivacyVault.sol/PrivacyVault.json"
+    },
+    "PrivacyBasketFactory": {
+      "address": "0xFda8E993281894D0DF6237C601768e472fd9FA80",
+      "artifact": "PrivacyBasketFactory.sol/PrivacyBasketFactory.json"
+    },
+    "SpendPlonkVerifier": {
+      "address": "0xE1730F1d857d13C982Ec7d9d50cBb1700296d3d6",
+      "artifact": "SpendPlonkVerifier.sol/SpendPlonkVerifier.json"
+    },
+    "CalyxFeeSink": {
+      "address": "0xfc054cB816Ea53939A66d3213076ea6de776862C",
+      "artifact": "CalyxFeeSink.sol/CalyxFeeSink.json"
+    },
+    "PublicBasketCreator": {
+      "address": "0x1Af1e94aB31A03AfC4513e464EC30D89e9A09bA8",
+      "artifact": "PublicBasketCreator.sol/PublicBasketCreator.json"
+    },
+    "Basket CTECH": {
+      "address": "0x9Fe2305d8FE785a25a0eD9e8166E3E8600eCECCc",
+      "artifact": "PrivacyBasket.sol/PrivacyBasket.json"
+    },
+    "Basket CCORE": {
+      "address": "0x89B07869349359234f9FdA6981382Fc736257B7d",
+      "artifact": "PrivacyBasket.sol/PrivacyBasket.json"
+    },
+    "Basket CCHIP": {
+      "address": "0x2E596F7625fFA3cCe7923da0013DA47860011AA6",
+      "artifact": "PrivacyBasket.sol/PrivacyBasket.json"
+    },
+    "Basket CCRYP": {
+      "address": "0x9a286b5936b5f987dFFdfA787951aa9AFe051464",
+      "artifact": "PrivacyBasket.sol/PrivacyBasket.json"
+    },
+    "Basket CSAFE": {
+      "address": "0x00008406a79422289811CFFE9173697244d9CaC5",
+      "artifact": "PrivacyBasket.sol/PrivacyBasket.json"
+    },
+    "Basket CDISR": {
+      "address": "0x43Bc4e2841109aB5465827d92707502464638360",
+      "artifact": "PrivacyBasket.sol/PrivacyBasket.json"
+    }
   }
 }
