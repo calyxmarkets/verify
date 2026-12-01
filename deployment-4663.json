@@ -76,5 +76,25 @@
       "address": "0x43Bc4e2841109aB5465827d92707502464638360",
       "artifact": "PrivacyBasket.sol/PrivacyBasket.json"
     }
+  },
+  "privatePerps": {
+    "CalyxPrivatePerps": {
+      "address": "0x740297941f1efc0c102D62a9beb01576F73D80E6",
+      "artifact": "CalyxPrivatePerps.sol/CalyxPrivatePerps.json",
+      "deployBlock": 127471551
+    },
+    "PerpBatchVerifier": {
+      "address": "0x225f1E3191629d82FdA612a9431e285dAB995A68",
+      "artifact": "PerpBatchVerifier.sol/PerpBatchVerifier.json"
+    },
+    "PerpCloseVerifier": {
+      "address": "0xbC22520df7049E3A48cC4F8619213f2630922713",
+      "artifact": "PerpCloseVerifier.sol/PerpCloseVerifier.json"
+    }
+  },
+  "privatePerpsRoles": {
+    "admin": "0x55eB13BdCC54239f8a15117F7Ad952Fa84017Dce",
+    "operator": "0xd91E3081Db41B71eF8380E12F7CAcD67849002E8",
+    "markets": 6
   }
 }

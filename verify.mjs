@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Checks the Calyx deployment on Robinhood Chain (4663) against its source: Shield and Privacy Baskets.
+ * Checks the Calyx deployment on Robinhood Chain (4663) against its source: Shield, Private Perps and Privacy Baskets.
  *
  *   1. Build the contracts:   git clone https://github.com/calyxmarkets/contracts && cd contracts && npm ci && forge build
  *   2. Run this check:        node verify.mjs --out ../contracts/out [--rpc <url>]
@@ -47,7 +47,7 @@ const chainId = parseInt(await call("eth_chainId", []), 16);
 if (chainId !== dep.chainId) { console.error(`RPC is chain ${chainId}, expected ${dep.chainId}.`); process.exit(2); }
 console.log(`Calyx on chain ${chainId}\n\nBytecode`);
 
-const groups = [["Shield", dep.contracts], ["Privacy Baskets", dep.privacyBaskets ?? {}]];
+const groups = [["Shield", dep.contracts], ["Private Perps", dep.privatePerps ?? {}], ["Privacy Baskets", dep.privacyBaskets ?? {}]];
 for (const [group, list] of groups) {
 console.log(`  ${group}`);
 for (const [name, c] of Object.entries(list)) {
@@ -87,6 +87,24 @@ const fee = parseInt(await read(P, "0xbf333f2c"), 16);
 fee === 10 ? ok("pool.FEE_BPS() = 10 (0.10 %)") : bad(`pool.FEE_BPS() is ${fee}, expected 10`);
 const pairs = parseInt(await read(P, "0x173fd1db"), 16);
 pairs >= 1 ? ok(`pool.pairCount() = ${pairs}`) : bad("no pair listed");
+
+if (dep.privatePerps) {
+  const pp = dep.privatePerps, roles = dep.privatePerpsRoles, Q = pp.CalyxPrivatePerps.address;
+  await expect("perps.batchVerifier()", Q, "0x8e1012d5", pp.PerpBatchVerifier.address);
+  await expect("perps.closeVerifier()", Q, "0xb959a020", pp.PerpCloseVerifier.address);
+  await expect("perps.joinSplitVerifier()", Q, "0x5513ad03", dep.contracts.JoinSplitVerifier.address);
+  await expect("perps.hasher2()", Q, "0x0e821b75", dep.contracts.PoseidonT3.address);
+  await expect("perps.hasher3()", Q, "0x6afdf048", dep.contracts.PoseidonT4.address);
+  await expect("perps.usdg()", Q, "0xf5b91b7b", dep.external.USDG);
+  await expect("perps.admin()", Q, "0xf851a440", roles.admin);
+  await expect("perps.operator()", Q, "0x570ca735", roles.operator);
+  const markets = parseInt(await read(Q, "0xec979082"), 16);
+  markets >= roles.markets ? ok(`perps.marketCount() = ${markets}`) : bad(`perps.marketCount() is ${markets}, expected ${roles.markets}`);
+  for (const v of ["PerpBatchVerifier", "PerpCloseVerifier"]) {
+    const dev = parseInt(await read(pp[v].address, "0xdd7afd63"), 16);
+    dev === 0 ? ok(`${v}.DEVELOPMENT_KEY() = false (ceremony key)`) : bad(`${v} carries a development key`);
+  }
+}
 
 if (dep.privacyBaskets) {
   const pb = dep.privacyBaskets, V = pb.PrivacyVault.address;
